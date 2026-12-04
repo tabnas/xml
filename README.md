@@ -4,6 +4,7 @@
 [![npm](https://tabnas.github.io/status/badges/xml-npm.svg)](https://www.npmjs.com/package/@tabnas/xml)
 [![CI](https://github.com/tabnas/xml/actions/workflows/ci.yml/badge.svg)](https://github.com/tabnas/xml/actions/workflows/ci.yml)
 [![go](https://tabnas.github.io/status/badges/xml-go.svg)](https://pkg.go.dev/github.com/tabnas/xml/go)
+[![crates.io](https://tabnas.github.io/status/badges/xml-crate.svg)](https://crates.io/crates/tabnas-xml)
 [![tabnas standard](https://tabnas.github.io/status/badges/xml-standard.svg)](https://tabnas.github.io/status/)
 <!-- /tabnas-badges -->
 
