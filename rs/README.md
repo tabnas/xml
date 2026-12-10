@@ -128,10 +128,8 @@ resolve. Only `XmlError` is re-exported. `tabnas-jsonic` is not needed,
 except by the embed-mode example: that one does not build without
 `cargo add tabnas-jsonic` as well.
 
-In this repository, `Cargo.toml` takes the engine from a sibling checkout
-of `https://github.com/tabnas/parser` by path instead, and the release
-workflow swaps that path for a crates.io version when it publishes this
-crate.
+In this repository, `Cargo.toml` takes the engine from crates.io in the
+same way, at the version `Cargo.lock` records.
 
 ## Differences from the canonical TypeScript
 
@@ -189,15 +187,16 @@ engine; the last is a choice this port made, and it is marked as one:
 
 ## Build and test
 
-The engine, and for the tests the jsonic grammar, are path dependencies
-on sibling checkouts, so there is nothing to fetch:
+The engine, and for the tests the jsonic grammar, come from crates.io, at
+the versions `Cargo.lock` records, so the suite runs with nothing checked
+out beside this repository:
 
 ```bash
 cargo test --all-targets && cargo test --doc
 ```
 
 Or, from the repository root, `make test-rs`. For what CI would say,
-including formatting, Clippy and the lockfile check, run
+including formatting, Clippy, and `--locked` on every cargo command, run
 `ci/rust/run.sh`.
 
 The suite runs the shared `../test/spec/*.tsv` conformance fixtures, the

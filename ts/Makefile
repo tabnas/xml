@@ -29,7 +29,7 @@ clean-go:
 	cd ../go && go clean -cache
 
 # Rust (the crate in ../rs; the engine, and for the tests the jsonic
-# grammar and the fixture runner, are sibling checkouts resolved by path)
+# grammar and the fixture runner, come from crates.io)
 build-rs:
 	cd ../rs && cargo build --all-targets
 

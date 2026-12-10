@@ -55,6 +55,30 @@ script or loop you write, and anything sent to the background.
 
 A quick command that finishes within 30 seconds needs nothing extra.
 
+## Core principle: every port depends on published releases
+
+**Every port depends only on published releases of its dependencies.**
+This is the maintainer's instruction: "for all ports, ts,go,rs, each
+repo MUST use public published versions of deps". It covers TypeScript,
+Go and Rust alike, and every manifest this repository commits:
+
+- **A committed manifest names a published version**: an npm range that
+  the npm registry resolves, a Go module version on the module proxy, a
+  crates.io version. Never a `file:`, `link:` or `portal:` specifier or
+  a bare path, a `replace` that leaves this repository, a committed
+  `go.work`, or a Cargo `path` that leaves this repository. A path inside
+  this repository, to a harness or a benchmark of its own, names no
+  other repository and stays.
+- **CI resolves what a consumer resolves.** Every workflow builds and
+  tests this repository against the registries, at the versions its
+  manifests and lockfiles name. None clones, links or builds another
+  repository in place of a dependency.
+- **A change in another repository arrives by its release.** It is
+  published there first, and this repository's manifest then moves to
+  that release, its latest, as the first core principle has it. A
+  sibling checkout linked for local work is never committed, and a test
+  passed against one says nothing of what a consumer installs.
+
 ## What this project is
 
 `@tabnas/xml` is a **grammar plugin** that parses XML text into a tree of
@@ -182,10 +206,10 @@ that only looks values up. Feed is the one consumer in the fleet that
 type-asserts them: its Go port reads both shapes from the change that
 accompanies this one, but up to 0.6.14 it reads only the plain map, and
 on this release it would see no attributes at all. A module must not take
-this xml release without a feed release that reads both. Feed's CI runs
-its Go tests against xml's `main` (the org workflow's workspace over the
-sibling clones), so while feed's `main` predates that change, this one on
-xml's `main` turns feed's Go tests red (18 subtests, measured).
+this xml release without a feed release that reads both. Feed's CI ran
+its Go tests against xml's `main` then (the org workflow's workspace over
+the sibling clones), so while feed's `main` predated that change, this one
+on xml's `main` turned feed's Go tests red (18 subtests, measured).
 
 The C library's `value` JSON writes the attributes in that order too. An
 attribute value holding bytes that are not UTF-8 gives `valueError`, as a
@@ -359,7 +383,7 @@ gives a parse no metadata map; the plugin's prepare hook makes one).
 | [`alchemy/transduce.alc`](alchemy/transduce.alc) | **XML's transducer part**, an alchemy library whose entry point `xml-transduce` gives the document's JSON events from the grammar's rule passes, for a host that reads parser events (dmog's `translate` and `run --grammar xml`): each element's object from its start tag's token (name, localName, then its attributes when `head` opens), its children in document order (a text from the token a `child` opens on), and at its close the members after children (prefix, namespace, space, lang), resolved against the open elements' attributes as the grammar resolves them; a self-closing element, which has no `head`, leaves its closing items to the pass that follows. Every event is the walk of the grammar's value under its default options, and the passes show the whole value, the `<!ATTLIST>` defaults among them since the lexer applies them; the file's header states every rule. `npm run embed` copies it, with the manifest, into `go/translate/` and `rs/translate/` and into `ts/src/translate.ts`; each runtime's `translate()` carries it under the entry `xml-transduce`, and `rs/tests/translate_test.rs`, `go/translate_test.go` and `ts/test/translate.test.ts` hold the copies to the file. |
 | [`alchemy/embed.alc`](alchemy/embed.alc) | **XML's embedding**, an alchemy library beside the render: `xml-embed` takes any plain tree's events to an element tree's, and `xml-unembed` takes them back. The root value is the element `document`; an object is an element of `type="object"` whose members are `member` elements, each with a `name` attribute holding its key; an array is one of `type="array"` whose elements are `item` elements; a string is its element's text, and the other scalars are text typed `number`, `boolean`, `null`, or `string` for the empty string. A string XML cannot carry (one holding a character outside its `Char` production, U+0000 say) is its double-quoted JSON form, in an element of `type="string"` with `encoding="json"`, and a key XML cannot carry is that form in `name`, with `name-encoding="json"`. The reverse reads both back with alchemy's `unquoted`, and a number back as the number, its lexeme kept, with alchemy's `number`. The file's header states every rule, and what the reverse refuses. Every definition is named `xml-...`. `npm run embed` copies it, with the render and the manifest, into `go/translate/` and `rs/translate/` and into `ts/src/translate.ts`; `rs/tests/translate_test.rs`, `go/translate_test.go` and `ts/test/translate.test.ts` hold the copies to the file. |
 | [`go/`](go/) | Go port — `github.com/tabnas/xml/go`. Plugin in [`go/xml.go`](go/xml.go) (single file); `const VERSION` lives there. Exports the `Xml` plugin func, a `Defaults` options map, `Make` and `VERSION`. |
-| [`rs/`](rs/) | Rust port — crate `tabnas-xml`, library `tabnas_xml`. `src/lib.rs` holds `XmlOptions`, the embedded grammar and the typed `@ref` registrations; `src/lex.rs`, `src/entity.rs`, `src/namespace.rs` and `src/bom.rs` hold the matcher, the entity and name machinery, prefix resolution and `decode_bom`. Exports `xml`, `plugin`, `make`, `make_with`, `parse`, `decode_bom`, `strip_bom` and `VERSION`. On crates.io: the release workflow publishes it, swapping the path dependency for a crates.io version, while the committed manifest stays path-only. See [`rs/AGENTS.md`](rs/AGENTS.md). |
+| [`rs/`](rs/) | Rust port — crate `tabnas-xml`, library `tabnas_xml`. `src/lib.rs` holds `XmlOptions`, the embedded grammar and the typed `@ref` registrations; `src/lex.rs`, `src/entity.rs`, `src/namespace.rs` and `src/bom.rs` hold the matcher, the entity and name machinery, prefix resolution and `decode_bom`. Exports `xml`, `plugin`, `make`, `make_with`, `parse`, `decode_bom`, `strip_bom` and `VERSION`. On crates.io: the release workflow publishes the manifest as committed, which takes every dependency from crates.io. See [`rs/AGENTS.md`](rs/AGENTS.md). |
 | [`test/spec/`](test/spec/) | Shared `.tsv` conformance fixtures. **All three** runners auto-discover and run every file in the directory, so adding one covers TypeScript, Go and Rust together. See [`test/AGENTS.md`](test/AGENTS.md). |
 | [`ts/doc/grammar.svg`](ts/doc/grammar.svg), [`ts/doc/grammar.txt`](ts/doc/grammar.txt) | Railroad / ASCII diagram of the live grammar (generated by `@tabnas/railroad`). |
 | [`scripts/fetch-xml-suite.sh`](scripts/fetch-xml-suite.sh) | SHA-256-pinned downloader for the W3C XML Conformance Test Suite (not bundled). Run automatically by `pretest` (TS), `TestMain` (Go) and `corpus()` on first use (Rust). |
@@ -373,13 +397,13 @@ the gated pages named in `ts/scripts/gated-docs.cjs`.
 
 ## The tabnas engine dependency
 
-TypeScript and Go take their `@tabnas` siblings at published versions,
-from the npm registry and the Go module proxy; only Rust needs a
-**sibling checkout** of each (see below). At run time every
-port depends on the engine alone; the jsonic grammar is a development
-dependency in all three, for the tests (and, in TypeScript, the embed
-step). That is the maintainer's ruling of 2026-10-06, which removed
-jsonic from the TypeScript and Rust runtimes:
+Every port takes its `@tabnas` dependencies at published versions:
+TypeScript from the npm registry, Go from the Go module proxy and Rust
+from crates.io (see below). At run time every port depends on the
+engine alone; the jsonic grammar is a development dependency in all
+three, for the tests (and, in TypeScript, the embed step). That is the
+maintainer's ruling of 2026-10-06, which removed jsonic from the
+TypeScript and Rust runtimes:
 
 - TypeScript (`ts/package.json`): `@tabnas/parser` is the one
   `peerDependency` (`">=0"`), mirrored as a `"*"` devDependency for
@@ -403,26 +427,25 @@ jsonic from the TypeScript and Rust runtimes:
   (`host.Make()`, host `github.com/tabnas/parser/go`; admin's
   `tasks/clib-rollout.tsv`). jsonic is required only for the tests, which
   install the plugin on a jsonic engine.
-- Rust (`rs/Cargo.toml`): `tabnas = { package = "tabnas-parser", path = "../../parser/rs" }`
-  is the one runtime dependency, and `make`, `make_with` and `parse`
-  build on it (`Tabnas::new()`), as Go's C library does. The
-  dev-dependencies are `tabnas-support = { path = "../../support/rs" }`
-  for the shared fixture runner and
-  `tabnas-jsonic = { path = "../../jsonic/rs" }` for the tests, which
-  read `xml-grammar.jsonic`, run the fixtures on a jsonic parser as the
-  other two suites do, and exercise embed mode. jsonic brings
-  `tabnas-json` from `../../json/rs`, so that checkout is needed too.
-  `rs/Cargo.lock` is committed, and `ci/rust/run.sh` exempts exactly
-  those four sibling entries when it diffs it.
+- Rust (`rs/Cargo.toml`): `tabnas` (package `tabnas-parser`) is the one
+  runtime dependency, and `make`, `make_with` and `parse` build on it
+  (`Tabnas::new()`), as Go's C library does. The dev-dependencies are
+  `tabnas-support` for the shared fixture runner and `tabnas-jsonic` for
+  the tests, which read `xml-grammar.jsonic`, run the fixtures on a
+  jsonic parser as the other two suites do, and exercise embed mode.
+  jsonic brings `tabnas-json` with it. All of them come from crates.io.
+  `rs/Cargo.lock` is committed, and `ci/rust/run.sh` runs every cargo
+  command `--locked`, so the gate tests the resolution the lock records.
+  Until 10 December 2026 the manifest took these crates by path from
+  sibling checkouts, which the maintainer ruled wrong that day.
 
-TypeScript and Go need no other checkout: `npm install` and the Go module
-proxy fetch the published packages. Only Rust needs siblings: clone
-`https://github.com/tabnas/parser`, `https://github.com/tabnas/support`,
-`https://github.com/tabnas/jsonic` and `https://github.com/tabnas/json`
-beside this repo. To work against unreleased TypeScript or Go siblings,
-clone them too and run admin's `scripts/link.sh`, which links them over
-`ts/node_modules/@tabnas/*` and writes a `go.work` one level up. CI clones
-the siblings named in `ci.yml`'s `deps` and builds them first.
+No port needs another checkout: `npm install`, the Go module proxy and
+cargo fetch the published packages, and CI does exactly that, cloning no
+other repository. To work against unreleased TypeScript or Go siblings,
+clone them and run admin's `scripts/link.sh`, which links them over
+`ts/node_modules/@tabnas/*` and writes a `go.work` one level up. Never
+commit that wiring: a change in another repository arrives here by its
+release.
 
 ## Authority and alignment rules
 
@@ -940,8 +963,8 @@ re-dispatch.
 ### Never commit the local wiring
 
 Testing against unreleased siblings means symlinked `node_modules`,
-`replace` directives and a workspace. None of it may reach a commit, and
-`git add -A` is how it does:
+`replace` directives, a workspace and a Cargo `path`. None of it may
+reach a commit, and `git add -A` is how it does:
 
 - `go mod edit -replace …=/abs/path` — CI reports it as `replacement
   directory /… does not exist`.
@@ -1079,11 +1102,12 @@ document that needs them is a document to reject.
 ## CI
 
 `.github/workflows/ci.yml` is a caller: it delegates to the org-shared
-`tabnas/.github/.github/workflows/polyglot-ci.yml@main` and passes
-`deps: "parser support debug json jsonic"`, the siblings that workflow
-git-clones and builds this repository against. The operating systems,
-the Node and Go versions and the steps live in that shared workflow,
-and are not restated here. It publishes nothing;
+`tabnas/.github/.github/workflows/polyglot-ci.yml@main` and passes no
+`deps`, so that workflow clones and links no other repository: the
+TypeScript job installs from npm and the Go job resolves from the module
+proxy, at the versions this repository's manifests name. The operating
+systems, the Node and Go versions and the steps live in that shared
+workflow, and are not restated here. It publishes nothing;
 `.github/workflows/release.yml` handles releases.
 
 It runs `npm test` in `ts/` and the Go tests in `go/`. Because

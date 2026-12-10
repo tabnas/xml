@@ -26,18 +26,19 @@ file covers only what is specific to this crate.
 | `tests/common/mod.rs` | the value normaliser, the fixture unescape and the W3C corpus (`corpus()`, which fetches it) the suites share |
 | `README.md` | the crate front page; gated prose, listed in `ts/scripts/gated-docs.cjs` and so checked by `ts/test/docs.test.js` and `make prose` |
 
-## Three crates by path
+## Three crates from crates.io
 
-`Cargo.toml` takes `tabnas` (`../../parser/rs`), the one runtime
-dependency, and, as dev-dependencies, `tabnas-support`
-(`../../support/rs`, feature `serde_json`) and `tabnas-jsonic`
-(`../../jsonic/rs`, which brings `tabnas-json`). `make`, `make_with` and
-`parse` build on the bare engine, `Tabnas::new()`, on the maintainer's
-ruling of 2026-10-06; jsonic is for the tests alone (the grammar-file
-check, the fixture runner, embed mode). Clone them as siblings before
-running cargo, and expect `Cargo.lock` to move when one bumps its
-version: `../ci/rust/run.sh` exempts exactly those entries when it diffs
-the lock, and asserts everything else.
+`Cargo.toml` takes `tabnas` (package `tabnas-parser`), the one runtime
+dependency, and, as dev-dependencies, `tabnas-support` (feature
+`serde_json`) and `tabnas-jsonic` (which brings `tabnas-json`), each from
+crates.io. `make`, `make_with` and `parse` build on the bare engine,
+`Tabnas::new()`, on the maintainer's ruling of 2026-10-06; jsonic is for
+the tests alone (the grammar-file check, the fixture runner, embed mode).
+`Cargo.lock` is committed and records the versions resolved, and
+`../ci/rust/run.sh` runs every cargo command `--locked`, so the lock
+moves only with the manifest. Until 10 December 2026 the three were path
+dependencies on sibling checkouts, which the maintainer ruled wrong that
+day.
 
 Embed mode needs a jsonic parser to embed XML in. `jsonic_host` in
 `src/lib.rs` asks whether the parser's `val` rule is jsonic's: whether it

@@ -12,10 +12,11 @@ name = "tabnas_xml"
 path = "src/lib.rs"
 
 [dependencies]
-# The engine is consumed as a SIBLING CHECKOUT, the standard tabnas
-# development model: clone https://github.com/tabnas/parser next to this
-# repo. `make`, `make_with` and `parse` build on it alone.
-tabnas = { package = "tabnas-parser", path = "../../parser/rs" }
+# The engine, as published on crates.io as tabnas-parser. Every
+# dependency names a published version, never a path to a checkout
+# beside this one: the crate is built and tested against what a consumer
+# gets. `make`, `make_with` and `parse` build on it alone.
+tabnas = { package = "tabnas-parser", version = "0.12.22" }
 indexmap = "2"
 regex = "1.10"
 serde_json = { version = "1.0", features = ["preserve_order"] }
@@ -23,10 +24,10 @@ serde_json = { version = "1.0", features = ["preserve_order"] }
 [dev-dependencies]
 # The shared fixture loader and runner: one loader in three languages, so
 # the rows mean the same thing in every runtime.
-tabnas-support = { path = "../../support/rs", features = ["serde_json"] }
+tabnas-support = { version = "0.3.9", features = ["serde_json"] }
 # The relaxed-JSON grammar, for the tests only: they read
 # xml-grammar.jsonic with it, run the fixtures on a jsonic parser as the
 # TypeScript and Go suites do, and exercise embed mode, which needs a
-# jsonic parser to embed XML in. Clone https://github.com/tabnas/jsonic
-# next to this repo; it brings tabnas-json from ../../json/rs.
-tabnas-jsonic = { path = "../../jsonic/rs" }
+# jsonic parser to embed XML in. From crates.io too, with the
+# tabnas-json it depends on resolved through it.
+tabnas-jsonic = "0.7.12"
